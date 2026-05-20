@@ -62,6 +62,16 @@ pub fn build(b: *std.Build) void {
     );
     b.getInstallStep().dependOn(&copy_step.step);
 
+    // On macOS we need an ad-hoc code signature so dyld doesn't reject
+    // the dylib with "Code Signature Invalid".  Sign the installed file
+    // (the one ghostel actually loads), not the cached build artifact.
+    if (target_os == .macos) {
+        const sign_cmd = b.addSystemCommand(&.{ "codesign", "--force", "--sign", "-" });
+        sign_cmd.addFileArg(.{ .cwd_relative = b.getInstallPath(.prefix, "../ghostel-module.dylib") });
+        sign_cmd.step.dependOn(&copy_step.step);
+        b.getInstallStep().dependOn(&sign_cmd.step);
+    }
+
     // Sidecar version file sitting next to the binary.  The elisp loader
     // reads this before `module-load` to detect a stale module without
     // mapping it into the process.  Mirrors the path of the .so/.dylib

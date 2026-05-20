@@ -443,6 +443,7 @@ const interned_symbols = [_][:0]const u8{
     "ghostel--set-cursor-style",
     "ghostel--set-title",
     "ghostel--update-directory",
+    "ghostel-glyph-scale-floor",
     "ghostel-input",
     "ghostel-link-map",
     "ghostel-prompt",

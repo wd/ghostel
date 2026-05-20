@@ -354,6 +354,20 @@ Full redraws are more robust with TUI apps like Claude Code that do
 aggressive partial screen updates, but may use more CPU."
   :type 'boolean)
 
+(defcustom ghostel-glyph-scale-floor 0.0
+  "Minimum scale applied to glyphs whose font metrics don't match the cell.
+Ghostel normally scales such glyphs down to fit exactly inside their
+cell (1 cell, or 2 for wide chars), which keeps strict grid alignment
+but visibly shrinks CJK characters when their natural width is less
+than `ASCII width × 2'.
+
+Setting this to a value above 0 raises the floor of the computed
+scale.  A value of 1.0 disables shrinking entirely (glyphs render at
+natural size; rows containing them may be slightly taller than pure
+ASCII rows).  The default 0.0 preserves the original strict-grid
+behavior."
+  :type 'float)
+
 (defcustom ghostel-buffer-name "*ghostel*"
   "Default buffer name for ghostel terminals."
   :type 'string)

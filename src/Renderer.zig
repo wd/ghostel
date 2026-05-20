@@ -697,7 +697,12 @@ fn adjustGlyph(
     // We add a fudge factor of +1 to the denominator to ensure fit
     const scale_width = @as(f64, @floatFromInt(slot_width)) / @as(f64, @floatFromInt(width + 1));
     const scale_height = @as(f64, @floatFromInt(default_font_info.height)) / @as(f64, @floatFromInt(height + 1));
-    const scale = @min(scale_width, scale_height);
+    const computed_scale = @min(scale_width, scale_height);
+    // Honor `ghostel-glyph-scale-floor': clamp the computed scale up to a
+    // user-configurable minimum.  Default floor is 0.0 (no clamp); users
+    // who don't want CJK glyphs shrunk can set it to 1.0.
+    const scale_floor = env.extractFloat(env.symbolValue("ghostel-glyph-scale-floor"));
+    const scale = @max(computed_scale, scale_floor);
 
     const min_width_spec = env.list(.{ s.@"min-width", env.list(.{char_width}) });
     const scale_spec = env.list(.{ s.height, scale });
